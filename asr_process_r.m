@@ -185,7 +185,11 @@ for i=1:splits
         
         % update the reconstruction matrix R (reconstruct artifact components using the mixing matrix)
         if ~trivial
-            R = real(M*pinv(bsxfun(@times,keep',V'*M))*V');
+            % pseudo-invert only the kept rows: a rejected (zeroed) row can come back from the SVD
+            % as roundoff just above the pinv cutoff and blow R up (clean_rawdata issue 51)
+            Rinv = zeros(C,C);
+            Rinv(:,keep) = pinv(V(:,keep)'*M);
+            R = real(M*Rinv*V');
         else
             R = eye(C);
         end
