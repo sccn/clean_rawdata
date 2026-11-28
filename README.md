@@ -98,3 +98,5 @@ v2.10 - The code was updated to avoid crashes and fix minor errors related to ch
 
 v2.11 - Fix issues when ignoring channels (and not removing portions of data); convert more variables to double precision
 
+v2.12 - Fix ASR reconstruction so that only the kept components are pseudo-inverted (a rejected component with a roundoff-level singular value could be inverted, issue #51); faster channel randomization in clean_channels matching EEGPrep (Python); update manopt
+
