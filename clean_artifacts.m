@@ -203,6 +203,8 @@ if ~isnan(availableRAM_GB)
     max_mem = availableRAM_GB*1000;
 end
 
+EEG = hlp_checkmasks(EEG);
+
 % ignore some channels
 if ~isempty(channels)
     if ~isempty(channels_ignore)
@@ -358,7 +360,7 @@ if ~isempty(channels) || ~isempty(channels_ignore)
     if ~isempty(removed_channels)
         EEG = pop_select(EEG, 'rmchannel', removed_channels);
     end
-    
+    EEG = hlp_checkmasks(EEG);
 end
 
 %creates a structure summarizing if Assumptions 2 and 4 are true or false

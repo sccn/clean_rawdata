@@ -87,6 +87,7 @@ if ~exist('min_clean_fraction','var') || isempty(min_clean_fraction) min_clean_f
 if ~exist('truncate_quant','var') || isempty(truncate_quant) truncate_quant = [0.022 0.6]; end
 if ~exist('step_sizes','var') || isempty(step_sizes) step_sizes = [0.01 0.01]; end
 if ~exist('shape_range','var') || isempty(shape_range) shape_range = 1.7:0.15:3.5; end
+signal = hlp_checkmasks(signal);
 if ~isempty(max_bad_channels) && max_bad_channels > 0 && max_bad_channels < 1 %#ok<*NODEF>
     max_bad_channels = round(size(signal.data,1)*max_bad_channels); end
 
@@ -158,7 +159,8 @@ if isfield(signal.etc,'clean_sample_mask')
     if length(oneInds) == length(sample_mask)
         signal.etc.clean_sample_mask(oneInds) = sample_mask;
     else
-        disp('Warning: EEG.etc.clean_sample is present. It is overwritten.');
+        disp('Warning: EEG.etc.clean_sample_mask is present. It is overwritten.');
+        signal.etc.clean_sample_mask = sample_mask;
     end
 else
     signal.etc.clean_sample_mask = sample_mask;

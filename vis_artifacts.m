@@ -100,8 +100,36 @@ opts = hlp_varargin2struct(varargin, ...
 
 % ensure that the data are not epoched and expand the rejections with NaN's (now both should have the same size)
 if opts.show_removed_portions
-    new = expand_rejections(to_continuous(new));
-    old = expand_rejections(to_continuous(old));
+    new = to_continuous(new);
+    old = to_continuous(old);
+    [new,stale] = hlp_checkmasks(new);
+    old = hlp_checkmasks(old);
+    if stale(1) && size(new.data,1) ~= size(old.data,1) ...
+            && size(new.data,1) > 0 && size(old.data,1) > 0 ...
+            && ~(isfield(old,'etc') && isstruct(old.etc) && isfield(old.etc,'clean_channel_mask')) ...
+            && isfield(new,'chanlocs') && isstruct(new.chanlocs) && isfield(new.chanlocs,'labels') ...
+            && isfield(old,'chanlocs') && isstruct(old.chanlocs) && isfield(old.chanlocs,'labels') ...
+            && length(new.chanlocs) == size(new.data,1) && length(old.chanlocs) == size(old.data,1)
+        new_labels = {new.chanlocs.labels};
+        old_labels = {old.chanlocs.labels};
+        if all(cellfun('isclass',new_labels,'char')) && all(~cellfun('isempty',new_labels)) ...
+                && all(cellfun('isclass',old_labels,'char')) && all(~cellfun('isempty',old_labels))
+            [found,loc] = ismember(new_labels,old_labels);
+            if all(found) && all(diff(loc) > 0)
+                mask = false(1,size(old.data,1));
+                mask(loc) = true;
+                new.etc.clean_channel_mask = mask;
+                fprintf('Rebuilt EEG.etc.clean_channel_mask from channel labels.\n');
+            end
+        end
+    end
+    new = expand_rejections(new);
+    old = expand_rejections(old);
+    if any(stale) && ~isequal(size(new.data),size(old.data))
+        error('vis_artifacts:cannot_align', ...
+            'The cleaned dataset was changed after cleaning and cannot be aligned with the original dataset (%dx%d vs %dx%d). Clean the dataset again or call vis_artifacts with one dataset.', ...
+            size(new.data,1),size(new.data,2),size(old.data,1),size(old.data,2));
+    end
 end
 new.chanlocs = old.chanlocs;
 
