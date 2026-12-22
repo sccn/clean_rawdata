@@ -21,6 +21,8 @@ function [EEG,HP,BUR,removed_channels] = clean_artifacts(EEG,varargin)
 %
 % In:
 %   EEG : Raw continuous EEG recording to clean up (as EEGLAB dataset structure).
+%         The function stops with an error if any channel selected for cleaning
+%         contains NaN or Inf.
 %
 %
 %   NOTE: The following parameters are the core parameters of the cleaning procedure; they should be
@@ -224,6 +226,29 @@ if ~isempty(channels_ignore)
     EEG = pop_select(EEG, 'nochannel', channels_ignore);
     oriEEG_without_ignored_channels = EEG;
     EEG.event = []; % will be added back later
+end
+
+% Check one channel at a time before filtering can spread NaN or Inf.
+nonfinite_count = zeros(1,size(EEG.data,1));
+for c = 1:size(EEG.data,1)
+    nonfinite_count(c) = nnz(~isfinite(EEG.data(c,:)));
+end
+if any(nonfinite_count)
+    affected = find(nonfinite_count);
+    shown = affected(1:min(10,end));
+    if isfield(EEG,'chanlocs') && numel(EEG.chanlocs) == size(EEG.data,1) && isfield(EEG.chanlocs,'labels')
+        names = {EEG.chanlocs(shown).labels};
+    else
+        names = arrayfun(@num2str,shown,'UniformOutput',false);
+    end
+    if numel(affected) > 10
+        names{end+1} = '...';
+    end
+    error('clean_artifacts:nonfinite_data', ...
+        ['Found NaN or Inf in %d sample(s) across %d channel(s) (%s). ' ...
+         'Remove or repair these channels or data portions first (e.g., pop_select or pop_interp), ' ...
+         'or exclude the channels with the ''Channels_ignore'' option.'], ...
+        sum(nonfinite_count),numel(affected),strjoin(names,', '));
 end
 
 % remove flat-line channels
