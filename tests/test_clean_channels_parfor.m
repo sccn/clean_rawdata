@@ -25,6 +25,7 @@ assert(isequal(labels(serial), {'FPz','EOG1','EOG2','T7','T8','CP5','P7'}));
 
 ran = {};
 mismatches = 0;
+bad_streams = {};
 for kind = {'Threads', 'Processes'}
     % Start fresh because each worker caches its projection matrix.
     try
@@ -37,9 +38,21 @@ for kind = {'Threads', 'Processes'}
     cleanup = onCleanup(@() delete(pool));
     masks = false(EEG.nbchan, 4);
     parfor i = 1:4
+        before = rng;
         [~, masks(:,i)] = clean_channels(EEG, 0.95, [], [], [], 10);
+        restored(i) = isequal(rng, before);
+    end
+    % Later loops must still draw from each worker's own stream.
+    parfor i = 1:4
+        state = rng;
+        types{i} = state.Type;
+        draws(i) = rand;
     end
     clear cleanup
+    fprintf('%s after cleaning: %s, draws: %s\n', kind{1}, strjoin(types), mat2str(draws, 8));
+    if ~all(restored) || any(strcmp(types, 'twister')) || numel(unique(draws)) ~= 4
+        bad_streams{end+1} = kind{1};
+    end
     ran{end+1} = kind{1};
     for i = 1:4
         fprintf('%s pass %d: %s\n', kind{1}, i, strjoin(labels(masks(:,i))));
@@ -48,5 +61,6 @@ for kind = {'Threads', 'Processes'}
 end
 fprintf('Pools run: %s\n', strjoin(ran, ', '));
 assert(mismatches == 0, '%d parallel masks differ from the serial run.', mismatches);
+assert(isempty(bad_streams), 'Worker streams changed on %s.', strjoin(bad_streams, ', '));
 disp('test_clean_channels_parfor passed');
 end

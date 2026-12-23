@@ -116,6 +116,11 @@ X = X(:,usable_channels);
 % caculate all-channel reconstruction matrices from random channel subsets   
 if reset_rng
     if exist('OCTAVE_VERSION', 'builtin') == 0
+        % Keep later random draws independent across workers.
+        if exist('getCurrentWorker', 'file') && ~isempty(getCurrentWorker())
+            worker_rng = rng;
+            restore_rng = onCleanup(@() rng(worker_rng));
+        end
         % rng('default') selects Threefry on workers. Use the serial MATLAB stream.
         rng(5489,'twister');
     else
@@ -124,6 +129,7 @@ if reset_rng
 end
 if exist('OCTAVE_VERSION', 'builtin') == 0
     P = hlp_microcache('cleanchans',@calc_projector,locs,num_samples,subset_size);
+    clear restore_rng
 else
     P = calc_projector(locs,num_samples,subset_size);
 end
