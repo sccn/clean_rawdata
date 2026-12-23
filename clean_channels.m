@@ -116,13 +116,14 @@ X = X(:,usable_channels);
 % caculate all-channel reconstruction matrices from random channel subsets   
 if reset_rng
     if exist('OCTAVE_VERSION', 'builtin') == 0
-        % Keep later random draws independent across workers.
-        if exist('getCurrentWorker', 'file') && ~isempty(getCurrentWorker())
-            worker_rng = rng;
+        % Workers, including backgroundPool, default to Threefry even if
+        % the caller seeded Twister. Use the serial stream only for sampling.
+        worker_rng = rng('default');
+        default_rng = rng;
+        if ~strcmp(default_rng.Type,'twister')
             restore_rng = onCleanup(@() rng(worker_rng));
+            rng(5489,'twister');
         end
-        % rng('default') selects Threefry on workers. Use the serial MATLAB stream.
-        rng(5489,'twister');
     else
         rng('default')
     end

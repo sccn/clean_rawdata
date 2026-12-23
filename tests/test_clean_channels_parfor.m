@@ -24,6 +24,16 @@ fprintf('Serial sensitive: %s\n', strjoin(labels(serial)));
 assert(isequal(labels(serial), {'FPz','EOG1','EOG2','T7','T8','CP5','P7'}));
 
 ran = {};
+if ~isempty(which('backgroundPool'))
+    f = parfeval(backgroundPool, @clean_channels, 2, EEG, 0.95, [], [], [], 10);
+    [~, bg] = fetchOutputs(f);
+    fprintf('Background: %s\n', strjoin(labels(bg)));
+    assert(isequal(bg, serial), 'Background mask differs from the serial run.');
+    ran{end+1} = 'Background';
+else
+    disp('SKIPPED Background: backgroundPool is unavailable.');
+end
+
 mismatches = 0;
 bad_streams = {};
 for kind = {'Threads', 'Processes'}
