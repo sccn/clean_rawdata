@@ -66,6 +66,7 @@ if ~exist('max_broken_time','var') || isempty(max_broken_time) max_broken_time =
 if ~exist('num_samples','var') || isempty(num_samples) num_samples = 50; end
 if ~exist('subset_size','var') || isempty(subset_size) subset_size = 0.25; end
 if ~exist('reset_rng','var') || isempty(reset_rng) reset_rng = true; end
+signal = hlp_checkmasks(signal);
 
 subset_size = round(subset_size*size(signal.data,1)); 
 

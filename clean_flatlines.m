@@ -41,6 +41,7 @@ function signal = clean_flatlines(signal,max_flatline_duration,max_allowed_jitte
 
 if ~exist('max_flatline_duration','var') || isempty(max_flatline_duration) max_flatline_duration = 5; end
 if ~exist('max_allowed_jitter','var') || isempty(max_allowed_jitter) max_allowed_jitter = 20; end
+signal = hlp_checkmasks(signal);
 
 % flag channels
 removed_channels = false(1,signal.nbchan);

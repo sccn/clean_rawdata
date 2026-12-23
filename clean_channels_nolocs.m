@@ -71,6 +71,7 @@ if ~exist('ignored_quantile','var') || isempty(ignored_quantile) ignored_quantil
 if ~exist('window_len','var') || isempty(window_len) window_len = 2; end
 if ~exist('max_broken_time','var') || isempty(max_broken_time) max_broken_time = 0.5; end
 if ~exist('linenoise_aware','var') || isempty(linenoise_aware) linenoise_aware = true; end
+signal = hlp_checkmasks(signal);
 
 
 % flag channels
