@@ -100,3 +100,4 @@ v2.11 - Fix issues when ignoring channels (and not removing portions of data); c
 
 v2.12 - Fix ASR reconstruction so that only the kept components are pseudo-inverted (a rejected component with a roundoff-level singular value could be inverted, issue #51); faster channel randomization in clean_channels matching EEGPrep (Python); update manopt
 
+v2.13 - clean_artifacts stops with a clear error when a selected channel contains NaN or Inf (issue #54); channel and sample masks left in EEG.etc by an earlier cleaning are dropped when they no longer fit the data, and vis_artifacts works after such edits (issue #55); clean_channels requires finite channel coordinates, and clean_artifacts falls back to clean_channels_nolocs only when channel locations are missing instead of hiding other errors (EEGLAB issue #894)
