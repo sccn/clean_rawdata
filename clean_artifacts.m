@@ -136,7 +136,8 @@ function [EEG,HP,BUR,removed_channels] = clean_artifacts(EEG,varargin)
 %            See function asr_process for more information. Default is 64.
 %
 % Out:
-%   EEG : Final cleaned EEG recording.
+%   EEG : Final cleaned EEG recording. If burst rejection leaves no clean data,
+%         EEG.pnts is 0 and EEG.etc.clean_sample_mask is all false.
 %
 %   HP : Optionally just the high-pass filtered data.
 %
@@ -320,7 +321,13 @@ if ~strcmp(burst_crit,'off')
         end
 
         % reject regions
-        EEG = pop_select(EEG, 'point', retain_data_intervals);
+        if isempty(retain_data_intervals)
+            warning('clean_artifacts:no_clean_data', ...
+                'ASR flagged the whole recording. The returned dataset has no data.');
+            EEG = pop_select(EEG, 'rmpoint', [1 EEG.pnts]);
+        else
+            EEG = pop_select(EEG, 'point', retain_data_intervals);
+        end
         EEG.etc.clean_sample_mask = sample_mask;
 
         % check
@@ -352,6 +359,18 @@ disp('Use vis_artifacts to compare the cleaned data to the original.');
 if ~isempty(channels) || ~isempty(channels_ignore)
     if ~isempty(removed_channels)
         removed_channels = { oriEEG_without_ignored_channels.chanlocs(removed_channels).labels };
+    end
+
+    if isempty(EEG.data)
+        % Remove channels first because pop_select skips empty datasets.
+        sample_mask = EEG.etc.clean_sample_mask;
+        if ~isempty(removed_channels)
+            oriEEG = pop_select(oriEEG, 'rmchannel', removed_channels);
+        end
+        EEG = pop_select(oriEEG, 'rmpoint', [1 oriEEG.pnts]);
+        EEG.etc.clean_sample_mask = sample_mask;
+        EEG = hlp_checkmasks(EEG);
+        return
     end
 
     % Apply same transformation to the data before removal of channels and data
