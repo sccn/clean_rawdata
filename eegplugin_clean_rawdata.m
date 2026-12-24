@@ -34,12 +34,7 @@ cmd = [ try_strings.check_data ...
         '[EEG,LASTCOM] = pop_clean_rawdata(EEG);' ...
         catch_strings.new_and_hist ];
 
-p = fileparts(which('eegplugin_clean_rawdata'));
-addpath(fullfile(p, 'manopt'));
-addpath(fullfile(p, 'manopt', 'manopt','manifolds', 'grassmann'));
-addpath(fullfile(p, 'manopt', 'manopt','tools'));
-addpath(fullfile(p, 'manopt', 'manopt','core'));
-addpath(fullfile(p, 'manopt', 'manopt','solvers', 'trustregions'));
+hlp_manoptpath;
 
 % create menu
 toolsmenu = findobj(fig, 'tag', 'tools');
