@@ -107,7 +107,7 @@ if ~(isfield(signal.chanlocs,'X') && isfield(signal.chanlocs,'Y') && isfield(sig
 % get the matrix of all channel locations [3xN]
 [x,y,z] = deal({signal.chanlocs.X},{signal.chanlocs.Y},{signal.chanlocs.Z});
 is_valid_coord = @(v) isnumeric(v) && isscalar(v) && isfinite(v);
-usable_channels = find(cellfun(is_valid_coord,x) & cellfun(is_valid_coord,y) & cellfun(is_valid_coord,z));
+usable_channels = find(cellfun(is_valid_coord,x) & cellfun(is_valid_coord,y) & cellfun(is_valid_coord,z) & ~cellfun(@(a,b,c) isequal(a,0) && isequal(b,0) && isequal(c,0),x,y,z));
 if length(usable_channels) <= length(signal.chanlocs)*0.5
     error('clean_channels:bad_chanlocs','To use this function most of your channels should have X,Y,Z location measurements.'); end
 locs = [cell2mat(x(usable_channels));cell2mat(y(usable_channels));cell2mat(z(usable_channels))];
