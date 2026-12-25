@@ -27,6 +27,10 @@ function [Xsol, S0] = rasr_nonlinear_eigenspace(L, k, alpha)
     end
         
     % Grassmann manifold description
+    % manopt is not on the path after "eeglab nogui" (issue 62)
+    if ~exist('grassmannfactory', 'file')
+        hlp_manoptpath;
+    end
     Gr = grassmannfactory(n, k);
     problem.M = Gr;
     
