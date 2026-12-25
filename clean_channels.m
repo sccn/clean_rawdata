@@ -115,10 +115,22 @@ X = X(:,usable_channels);
   
 % caculate all-channel reconstruction matrices from random channel subsets   
 if reset_rng
-    rng('default')
+    if exist('OCTAVE_VERSION', 'builtin') == 0
+        % Workers, including backgroundPool, default to Threefry even if
+        % the caller seeded Twister. Use the serial stream only for sampling.
+        worker_rng = rng('default');
+        default_rng = rng;
+        if ~strcmp(default_rng.Type,'twister')
+            restore_rng = onCleanup(@() rng(worker_rng));
+            rng(5489,'twister');
+        end
+    else
+        rng('default')
+    end
 end
 if exist('OCTAVE_VERSION', 'builtin') == 0
     P = hlp_microcache('cleanchans',@calc_projector,locs,num_samples,subset_size);
+    clear restore_rng
 else
     P = calc_projector(locs,num_samples,subset_size);
 end
