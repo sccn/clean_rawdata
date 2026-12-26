@@ -292,7 +292,7 @@ end
 
 % repair bursts by ASR
 if ~strcmp(burst_crit,'off')
-    if ~strcmpi(distance2, 'euclidian')    
+    if ~strcmpi(distance2, 'euclidian') && ~strcmpi(distance2, 'euclidean')
         BUR = clean_asr(EEG,burst_crit,[],[],[],burst_crit_refmaxbadchns,burst_crit_reftolerances,[], [], true, max_mem); 
     else
         try
